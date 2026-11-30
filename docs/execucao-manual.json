@@ -1,12 +1,66 @@
 {
-  "_instrucoes": "Execute cada caso manual seguindo o roteiro em docs/casos-de-teste.md. Para cada um, preencha status (PASSOU ou FALHOU), executor, data (AAAA-MM-DD), resultado_obtido e, se quiser, evidencia (nome de um print em docs/evidencias/). Depois rode: npm run report",
-  "CT-M01": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M02": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M03": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M04": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M05": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M06": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M07": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M08": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
-  "CT-M09": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""}
+  "_instrucoes": "Ficha de execução dos testes manuais (preenchida).",
+  "CT-M01": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Tarefa 'Entregar atividade final' criada com selo vermelho 'alta' e prazo 09/12/2026; formulário voltou ao estado inicial; Total = 1.",
+    "evidencia": "ct-m01.png"
+  },
+  "CT-M02": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Título vazio: 'O título é obrigatório'; 'ab': 'O título deve ter no mínimo 3 caracteres'; 'entregar ATIVIDADE final': 'Já existe uma tarefa pendente com esse título'. Nenhuma tarefa criada. Observação: o app aceita prazo no passado (02/11/2026), regra não prevista nos casos; sugestão de melhoria.",
+    "evidencia": "ct-m02-titulo-vazio.png, ct-m02-titulo-curto.png, ct-m02-titulo-duplicado.png"
+  },
+  "CT-M03": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Ao marcar: título riscado e cinza, Pendentes 0 e Concluídas 1. Ao desmarcar: voltou ao normal, Pendentes 1 e Concluídas 0.",
+    "evidencia": "ct-m03-marcada.png, ct-m03-desmarcada.png"
+  },
+  "CT-M04": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Pendentes mostrou só a tarefa pendente; Concluídas só a concluída; Todas mostrou as duas. Botão do filtro ativo destacado em todos.",
+    "evidencia": "ct-m04-pendentes.png, ct-m04-concluidas.png, ct-m04-todas.png"
+  },
+  "CT-M05": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Três tarefas criadas e excluídas uma a uma; cada item sumiu na hora; ao esvaziar apareceu 'Nenhuma tarefa encontrada' e os contadores zeraram.",
+    "evidencia": "ct-m05-tres-tarefas.png, ct-m05-lista-vazia.png"
+  },
+  "CT-M06": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Após F5 as tarefas continuaram na lista. Com o servidor parado (Ctrl+C), ao tentar adicionar apareceu o aviso amarelo 'Não foi possível comunicar com o servidor. Tente novamente.' e a tela não travou. Um F5 acidental depois da parada/reinício apagou as tarefas, comportamento esperado do repositório em memória.",
+    "evidencia": "ct-m06-apos-recarregar.png, ct-m06-servidor-parado.png"
+  },
+  "CT-M07": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Com 375 px: formulário em uma coluna, sem rolagem horizontal, título longo quebra em várias linhas e botões/checkboxes continuam visíveis e clicáveis.",
+    "evidencia": "ct-m07-375px.png"
+  },
+  "CT-M08": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Ordem do Tab: título, prioridade, dia/mês/ano, calendário, Adicionar, Todas, Pendentes, Concluídas, checkbox e Excluir. Todos os controles mostraram contorno azul de foco. Enter no campo título criou a tarefa 'teste tab'.",
+    "evidencia": "ct-m08-teclado.png"
+  },
+  "CT-M09": {
+    "status": "PASSOU",
+    "executor": "Guilherme Agustini Teixeira",
+    "data": "2026-11-30",
+    "resultado_obtido": "Título <b>negrito</b><img src=x onerror=alert(1)> exibido como texto literal, antes e depois do F5, sem negrito, sem imagem e sem nenhum alerta.",
+    "evidencia": "ct-m09-xss.png"
+  }
 }

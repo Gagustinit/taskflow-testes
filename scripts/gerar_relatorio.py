@@ -192,7 +192,7 @@ def build_pdf(out):
           Paragraph("Relatório Final de Testes – Pirâmide de Testes", SUB), Spacer(1, 1.2 * cm)]
     cover = [[p("<b>Projeto</b>", BODY), p("TaskFlow – gerenciador de tarefas (API REST em Node.js + front-end web)", BODY)],
              [p("<b>Repositório</b>", BODY), p(esc(REPO_URL), BODY)],
-             [p("<b>Integrantes</b>", BODY), p("(preencher: nomes do grupo)", BODY)],
+             [p("<b>Autor</b>", BODY), p("Guilherme Agustini Teixeira", BODY)],
              [p("<b>Data do relatório</b>", BODY), p(datetime.now().strftime("%d/%m/%Y"), BODY)],
              [p("<b>Ferramentas</b>", BODY), p("Node.js 22 (node:test + node:assert), Playwright (API e E2E), GitHub Actions (CI)", BODY)]]
     t = Table(cover, colWidths=[4 * cm, W - 4 * cm])
