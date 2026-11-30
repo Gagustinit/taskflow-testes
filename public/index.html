@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskFlow</title>
+  <style>
+    :root { --bg:#f5f6fa; --card:#fff; --text:#1f2430; --muted:#6b7280; --primary:#3b5bdb; --danger:#c92a2a; --ok:#2b8a3e; --border:#e3e6ee; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 16px; font-size: 1.6rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
+    form { display:grid; gap:10px; grid-template-columns: 1fr 1fr; }
+    form .full { grid-column: 1 / -1; }
+    label { display:block; font-size:.8rem; color:var(--muted); margin-bottom:4px; }
+    input, select { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:6px; font: inherit; }
+    button { font: inherit; padding:9px 14px; border-radius:6px; border:1px solid var(--primary); background:var(--primary); color:#fff; cursor:pointer; }
+    button.secondary { background:#fff; color:var(--primary); }
+    button.secondary[aria-pressed="true"] { background:var(--primary); color:#fff; }
+    button.danger { border-color:var(--danger); background:#fff; color:var(--danger); padding:5px 10px; }
+    .alert { color:var(--danger); font-size:.9rem; min-height:1.2em; }
+    .banner { background:#fff3bf; border:1px solid #fcc419; padding:10px; border-radius:6px; margin-bottom:12px; }
+    .stats { display:flex; gap:16px; font-size:.9rem; color:var(--muted); }
+    .stats strong { color:var(--text); }
+    .filters { display:flex; gap:8px; margin-bottom:12px; }
+    ul { list-style:none; margin:0; padding:0; }
+    li { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+    li:last-child { border-bottom:0; }
+    li .title { flex:1; word-break: break-word; }
+    li.done .title { text-decoration: line-through; color:var(--muted); }
+    .badge { font-size:.7rem; padding:2px 8px; border-radius:999px; background:#e7f5ff; color:#1864ab; }
+    .badge.alta { background:#ffe3e3; color:var(--danger); }
+    .badge.baixa { background:#ebfbee; color:var(--ok); }
+    .due { font-size:.75rem; color:var(--muted); }
+    .empty { color:var(--muted); text-align:center; padding:16px 0; }
+    @media (max-width: 480px) { form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>TaskFlow</h1>
+
+    <div id="banner" class="banner" role="alert" hidden data-testid="network-error">
+      Não foi possível comunicar com o servidor. Tente novamente.
+    </div>
+
+    <section class="card" aria-label="Nova tarefa">
+      <form id="task-form" novalidate>
+        <div class="full">
+          <label for="title">Título</label>
+          <input id="title" name="title" data-testid="title-input" autocomplete="off" />
+        </div>
+        <div>
+          <label for="priority">Prioridade</label>
+          <select id="priority" name="priority" data-testid="priority-select">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+        <div>
+          <label for="dueDate">Prazo</label>
+          <input id="dueDate" name="dueDate" type="date" data-testid="due-input" />
+        </div>
+        <div class="full alert" id="form-error" role="alert" data-testid="form-error"></div>
+        <div class="full"><button type="submit" data-testid="add-button">Adicionar tarefa</button></div>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Tarefas">
+      <div class="stats" data-testid="stats">
+        <span>Total: <strong id="stat-total" data-testid="stat-total">0</strong></span>
+        <span>Pendentes: <strong id="stat-pending" data-testid="stat-pending">0</strong></span>
+        <span>Concluídas: <strong id="stat-done" data-testid="stat-done">0</strong></span>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:12px 0" />
+      <div class="filters" role="group" aria-label="Filtros">
+        <button type="button" class="secondary" data-filter="" data-testid="filter-all" aria-pressed="true">Todas</button>
+        <button type="button" class="secondary" data-filter="pending" data-testid="filter-pending" aria-pressed="false">Pendentes</button>
+        <button type="button" class="secondary" data-filter="done" data-testid="filter-done" aria-pressed="false">Concluídas</button>
+      </div>
+      <ul id="task-list" data-testid="task-list"></ul>
+      <p id="empty" class="empty" data-testid="empty-state" hidden>Nenhuma tarefa encontrada</p>
+    </section>
+  </main>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    let currentFilter = '';
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      if (res.status === 204) return null;
+      const data = await res.json();
+      if (!res.ok) {
+        const err = new Error(data.error || 'Erro');
+        err.details = data.details || [];
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function showNetworkError(show) { $('#banner').hidden = !show; }
+
+    function formatDate(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function renderTask(task) {
+      const li = document.createElement('li');
+      li.dataset.testid = 'task-item';
+      li.setAttribute('data-testid', 'task-item');
+      if (task.done) li.classList.add('done');
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.style.width = 'auto';
+      checkbox.checked = task.done;
+      checkbox.setAttribute('data-testid', 'toggle');
+      checkbox.setAttribute('aria-label', `Concluir ${task.title}`);
+      checkbox.addEventListener('change', async () => {
+        try { await api(`/api/tasks/${task.id}`, { method: 'PATCH', body: JSON.stringify({ done: checkbox.checked }) }); }
+        catch { showNetworkError(true); }
+        await refresh();
+      });
+
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = task.title;
+      title.setAttribute('data-testid', 'task-title');
+
+      const badge = document.createElement('span');
+      badge.className = `badge ${task.priority}`;
+      badge.textContent = task.priority;
+      badge.setAttribute('data-testid', 'task-priority');
+
+      li.append(checkbox, title, badge);
+
+      if (task.dueDate) {
+        const due = document.createElement('span');
+        due.className = 'due';
+        due.textContent = formatDate(task.dueDate);
+        due.setAttribute('data-testid', 'task-due');
+        li.append(due);
+      }
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'danger';
+      del.textContent = 'Excluir';
+      del.setAttribute('data-testid', 'delete');
+      del.setAttribute('aria-label', `Excluir ${task.title}`);
+      del.addEventListener('click', async () => {
+        try { await api(`/api/tasks/${task.id}`, { method: 'DELETE' }); }
+        catch { showNetworkError(true); }
+        await refresh();
+      });
+      li.append(del);
+      return li;
+    }
+
+    async function refresh() {
+      try {
+        const query = currentFilter ? `?status=${currentFilter}` : '';
+        const [tasks, stats] = await Promise.all([api(`/api/tasks${query}`), api('/api/stats')]);
+        showNetworkError(false);
+        const list = $('#task-list');
+        list.replaceChildren(...tasks.map(renderTask));
+        $('#empty').hidden = tasks.length > 0;
+        $('#stat-total').textContent = stats.total;
+        $('#stat-pending').textContent = stats.pending;
+        $('#stat-done').textContent = stats.done;
+      } catch {
+        showNetworkError(true);
+      }
+    }
+
+    $('#task-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      $('#form-error').textContent = '';
+      const body = {
+        title: $('#title').value,
+        priority: $('#priority').value,
+        dueDate: $('#dueDate').value || undefined,
+      };
+      try {
+        await api('/api/tasks', { method: 'POST', body: JSON.stringify(body) });
+        $('#title').value = '';
+        $('#dueDate').value = '';
+        $('#priority').value = 'media';
+        await refresh();
+      } catch (err) {
+        if (err.status) {
+          const msgs = err.details.length ? err.details.map((d) => d.message) : [err.message];
+          $('#form-error').textContent = msgs.join('. ');
+        } else {
+          showNetworkError(true);
+        }
+      }
+    });
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn)));
+        await refresh();
+      });
+    });
+
+    refresh();
+  </script>
+</body>
+</html>

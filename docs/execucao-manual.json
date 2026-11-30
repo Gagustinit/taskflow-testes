@@ -1,0 +1,12 @@
+{
+  "_instrucoes": "Execute cada caso manual seguindo o roteiro em docs/casos-de-teste.md. Para cada um, preencha status (PASSOU ou FALHOU), executor, data (AAAA-MM-DD), resultado_obtido e, se quiser, evidencia (nome de um print em docs/evidencias/). Depois rode: npm run report",
+  "CT-M01": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M02": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M03": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M04": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M05": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M06": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M07": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M08": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""},
+  "CT-M09": {"status": "PENDENTE", "executor": "", "data": "", "resultado_obtido": "", "evidencia": ""}
+}
