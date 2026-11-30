@@ -2,7 +2,7 @@
 
 Gerenciador de tarefas (API REST em Node.js sem dependências + front-end em HTML/JS) criado para demonstrar uma estratégia completa de testes: unitários, integração, API, E2E e manuais, com pipeline de CI.
 
-![CI](../../actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Gagustinit/taskflow-testes/actions/workflows/ci.yml/badge.svg)
 
 ## Pirâmide
 
